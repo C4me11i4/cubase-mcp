@@ -1,5 +1,7 @@
 # Cubase MCP
 
+**简体中文** · [English](README.en.md)
+
 通过本地 MCP 客户端检查 MIDI 和 CPR 文件，在 Windows 上读取 Cubase 的实际轨道、控制走带与混音，并把工程另存或导出为 WAV。
 
 > **新安装请从[合并仓库的 Cubase 目录](https://github.com/S4kuzy0/cubase-piapro-mcp/tree/codex/piapro-split/cubase-mcp)开始。** 后续维护已迁到该目录。本仓库保留独立版 0.7.0 的源码和历史。需要同时编辑 Piapro 歌声乐谱时，参照[双服务安装说明](https://github.com/S4kuzy0/cubase-piapro-mcp/tree/codex/piapro-split)。
