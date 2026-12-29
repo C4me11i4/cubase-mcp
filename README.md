@@ -45,7 +45,23 @@ DirectAccess 的可用参数取决于宿主与插件实际暴露的对象。驱�
 - **导入与另存**　用 `inspect_project` 取得 MIDI 的 SHA-256，向 `cubase_import_midi_native` 提供当前工程和新的 CPR 输出路径。工具回读新工程中的起点、长度、音高、力度和通道。只需另存可用 `cubase_save_project_as`。原生导入和另存曾在英文 Cubase LE 16 工程副本上验证，CPR 回读限已识别的 RIF2 布局。
 - **导出混音**　停止走带，确认导出窗口显示 Stereo Out、WAV、工程的 Mixdown 目录和 Always Ask。给 `cubase_export_project_wav` 显式允许对话框回退。它会改变事件选择、定位点与导出文件名，从工程起点导出到全选事件的右边界，核验 WAV 文件头和帧数。提供 `expected_duration_seconds` 可再核对时长。
 
-[用本地模板制作 MIDI Loop](docs/cubase-midi-loop-workflow.md) · [轨道查询回归记录](docs/crash-regression.md) · [同类项目对比](docs/comparison.md) · [工具定义](src/cubase_mcp/server.py)
+## 独立版源码入口
+
+| 要做的事 | 查看这里 |
+| --- | --- |
+| 追踪一次 MCP 调用 | [源码启动器](run_server.py)加载 [工具定义](src/cubase_mcp/server.py)。已安装包的命令入口由 [pyproject.toml](pyproject.toml) 指定 |
+| 排查宿主通信 | [安装脚本](scripts/install_midi_driver.py)写入 [MIDI Remote 驱动](src/cubase_mcp/assets/LocalStudio_CubasePiaproMCP.js)，[Python 端](src/cubase_mcp/live_midi.py)负责端口与状态回传 |
+| 登记本机 CPR 模板 | [模板登记脚本](scripts/install_project_template.py)需要源文件路径、SHA-256 和新的模板 ID。先在 Cubase 内确认工程不引用外部音视频，再声明 `--standalone-no-external-media` |
+| 制作 MIDI Loop 或查回归结果 | [MIDI Loop 工作流](docs/cubase-midi-loop-workflow.md) · [轨道查询回归记录](docs/crash-regression.md) · [同类项目对比](docs/comparison.md) |
+
+[测试目录](tests/)包含文件读写、工程副本、宿主保护和驱动测试。在仓库根目录激活开发虚拟环境，使用 [requirements.lock](requirements.lock) 安装测试依赖并运行测试。
+
+```powershell
+python -m pip install -r requirements.lock
+python -m pytest -q tests
+```
+
+[驱动测试](tests/test_driver_contract.py)通过 Node.js 执行模拟宿主脚本。找不到 `node` 时会跳过该项。实机连接仍需在 Cubase 里核对。
 
 ## 许可
 
