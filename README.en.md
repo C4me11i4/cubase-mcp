@@ -68,3 +68,9 @@ The [driver test](tests/test_driver_contract.py) runs a simulated host in Node.j
 ## License
 
 Original code is licensed under [MIT + NO CLAUDE (MITNC-1.0)](LICENSE). The bundled CubaseTools parser components retain their MIT license. Other dependencies keep their own terms, as detailed in the [third-party notices](THIRD_PARTY_NOTICES.md). This repository does not distribute Cubase, commercial plug-ins, or user project templates.
+
+## Offline maintenance smoke gate
+
+Run `python -B tests/run_offline_smoke.py` from the checkout (or use its absolute path from another working directory). Python 3.12+ only; no dependency installation, DAW, live MIDI, music/media or user-library access. The suite creates plain synthetic byte records in isolated temporary recovery state, exercising historical backups beyond the 100-receipt display cap and rejecting wrong targets, stale hashes and tampered copies.
+
+The smoke uses explicit process-local MCP exception shims; it is not a server/runtime or real DAW compatibility test. The single `.github/workflows/offline-smoke.yml` workflow runs the same command on Linux and Windows with read-only repository permissions. A nonzero status (including failed discovery or incorrect source imports) fails CI. The full project test suite still requires the dependencies specified in `pyproject.toml` and appropriate hardware/manual setup; this gate is deliberately separate and makes no live-operation claims.
