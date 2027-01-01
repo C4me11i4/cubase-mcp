@@ -8,12 +8,12 @@
 
 ## 已有独立版检出时怎样安装
 
-在本仓库根目录用 PowerShell 和 Python 3.12 或更新版本运行。独立版的 MIDI Loop 与 VST3 模块会导入 `lxml`，这里一并安装。合并版已在子包中声明该依赖。
+标准 Windows x64 二进制依赖安装建议使用 Python 3.12。根据 [python-rtmidi 1.5.8 官方 PyPI 文件](https://pypi.org/project/python-rtmidi/1.5.8/#files)（2027-01-02 核对），有 CPython 3.12 Windows x64 wheel，但没有 CPython 3.13/3.14 Windows x64 wheel。新版本 Python 可能需要另行编译或预先构建原生 wheel；纯 Python 无依赖安装测试不能证明该原生安装已通过。包仍声明 Python >=3.12。下面命令要求 python-rtmidi 使用二进制 wheel，避免静默转入源码编译。 所有直接运行依赖（包括 lxml）均已在包内声明。
 
 ```powershell
-python -m venv .venv
+py -3.12 -m venv .venv
 $python = (Resolve-Path .\.venv\Scripts\python.exe).Path
-& $python -m pip install . "lxml>=5.3,<7"
+& $python -m pip install --only-binary=python-rtmidi .
 codex mcp add cubase -- $python -I -B -X utf8 -m cubase_mcp.server
 ```
 
@@ -59,7 +59,7 @@ DirectAccess 的可用参数取决于宿主与插件实际暴露的对象。驱�
 [测试目录](tests/)包含文件读写、工程副本、宿主保护和驱动测试。在仓库根目录激活开发虚拟环境，使用 [requirements.lock](requirements.lock) 安装测试依赖并运行测试。
 
 ```powershell
-python -m pip install -r requirements.lock
+python -m pip install --only-binary=python-rtmidi -r requirements.lock
 python -m pytest -q tests
 ```
 

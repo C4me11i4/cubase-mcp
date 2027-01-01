@@ -8,12 +8,12 @@ Use a local MCP client to inspect MIDI and CPR files. On Windows, you can also r
 
 ## Install from an existing standalone checkout
 
-Run these PowerShell commands from the repository root with Python 3.12 or later. The standalone MIDI Loop and VST3 modules import `lxml`, so the installation command includes it explicitly. The combined repository already lists it as a Cubase package dependency.
+For the standard Windows x64 binary-dependency setup, use Python 3.12 and the commands below. The locked [python-rtmidi 1.5.8 distributions](https://pypi.org/project/python-rtmidi/1.5.8/#files) have a Windows x64 wheel for CPython 3.12, but not for CPython 3.13/3.14 (checked 2027-01-02). Newer Python versions may require a separately built native wheel or compiler; that installation path is not validated by the no-dependency package smoke. The package still declares Python >=3.12. The explicit binary-only policy for this dependency avoids silently falling back to a source build. All direct runtime dependencies (including lxml) are declared in the package.
 
 ```powershell
-python -m venv .venv
+py -3.12 -m venv .venv
 $python = (Resolve-Path .\.venv\Scripts\python.exe).Path
-& $python -m pip install . "lxml>=5.3,<7"
+& $python -m pip install --only-binary=python-rtmidi .
 codex mcp add cubase -- $python -I -B -X utf8 -m cubase_mcp.server
 ```
 
@@ -59,7 +59,7 @@ Available DirectAccess parameters depend on the objects exposed by the host and 
 The [test suite](tests/) covers file operations, project copies, host safeguards, and the driver. Activate a development virtual environment at the repository root, install the test dependencies from [requirements.lock](requirements.lock), and run the suite.
 
 ```powershell
-python -m pip install -r requirements.lock
+python -m pip install --only-binary=python-rtmidi -r requirements.lock
 python -m pytest -q tests
 ```
 
