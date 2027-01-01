@@ -59,3 +59,17 @@ class StorageRecoveryTests(unittest.TestCase):
                                    storage.digest(target.read_bytes()))
         self.assertEqual(target.read_bytes(), b"current synthetic bytes")
         self.assertEqual(other.read_bytes(), b"unrelated")
+
+    def test_backup_receipt_canonicalizes_alias_before_matching(self):
+        child = self.root / "nested"
+        child.mkdir()
+        target = self.root / "target.dat"
+        target.write_bytes(b"synthetic original")
+        alias = child / ".." / target.name
+        first = storage.backup_file(alias)
+        self.assertEqual(Path(first["original_path"]), target.resolve())
+        target.write_bytes(b"synthetic replacement")
+        self.assertEqual(len(storage.list_backups(str(target))), 1)
+        storage.restore_backup(first["backup_path"], str(target),
+                               storage.digest(target.read_bytes()))
+        self.assertEqual(target.read_bytes(), b"synthetic original")

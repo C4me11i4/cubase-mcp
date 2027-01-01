@@ -24,7 +24,7 @@ def state_dir() -> Path:
             Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "CubasePiaproMCP"
         )
     root.mkdir(parents=True, exist_ok=True)
-    return root
+    return root.resolve()
 
 
 def digest(data: bytes) -> str:
@@ -83,6 +83,11 @@ def file_lock(path: Path):
 
 
 def backup_file(path: Path) -> dict:
+    # Canonicalize the identity before recording it, not later during restore.
+    # A Windows TEMP alias/short name or relative path must not make the receipt
+    # unreachable. Resolving an historical alias at restore time would instead
+    # risk trusting a target that has since changed.
+    path = Path(path).expanduser().resolve(strict=True)
     original = path.read_bytes()
     sha = digest(original)
     folder = state_dir() / "backups" / sha[:16]
