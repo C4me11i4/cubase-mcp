@@ -7,6 +7,7 @@ import json
 import os
 import tempfile
 from contextlib import contextmanager
+from collections import deque
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -153,29 +154,32 @@ def write_result(
         }
 
 
-def list_backups(original_path: str | None = None) -> list[dict]:
+def _backup_records(original_path: str | None = None):
+    """Stream matching receipts without treating the display limit as retention."""
     index = state_dir() / "backups.jsonl"
-    records = (
-        [json.loads(line) for line in index.read_text(encoding="utf-8").splitlines()]
-        if index.exists()
-        else []
-    )
-    if original_path:
-        wanted = str(Path(original_path).resolve()).casefold()
-        records = [
-            item for item in records if item["original_path"].casefold() == wanted
-        ]
-    return records[-100:]
+    wanted = Path(original_path).expanduser().resolve() if original_path else None
+    if not index.exists():
+        return
+    with index.open(encoding="utf-8") as stream:
+        for line in stream:
+            item = json.loads(line)
+            if wanted is None or Path(item["original_path"]) == wanted:
+                yield item
+
+
+def list_backups(original_path: str | None = None) -> list[dict]:
+    return list(deque(_backup_records(original_path), maxlen=100))
 
 
 def restore_backup(
     backup_path: str, target_path: str, expected_current_sha256: str
 ) -> dict:
     copy = Path(backup_path).resolve(strict=True)
-    records = [
-        item for item in list_backups(target_path) if Path(item["backup_path"]) == copy
-    ]
-    if not records or digest(copy.read_bytes()) != records[-1]["sha256"]:
+    record = None
+    for item in _backup_records(target_path):
+        if Path(item["backup_path"]) == copy:
+            record = item
+    if record is None or digest(copy.read_bytes()) != record["sha256"]:
         raise IntegrationError(
             "BACKUP_INVALID", "Use a recorded, verified backup for this exact target."
         )
